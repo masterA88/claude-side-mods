@@ -1,7 +1,7 @@
 {
   "name": "mission-control",
-  "version": "0.2.0",
-  "description": "A pane on the right showing what Claude and every agent is doing, plus /mod-on and /mod-off for the side mods",
+  "version": "0.5.0",
+  "description": "A pane on the right showing what Claude and every agent is doing, a Sessions tab with every session's context, tokens, the plan limits and the RAM per app and disk, plus /mod-on and /mod-off for the side mods",
   "types": "./types/index.d.ts",
   "author": {
     "name": "Hilmi",

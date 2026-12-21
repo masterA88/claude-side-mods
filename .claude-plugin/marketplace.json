@@ -11,7 +11,7 @@
     {
       "name": "mission-control",
       "source": "./plugins/mission-control",
-      "description": "Live pane of Claude and every agent: plan, agents with a click-to-open panel you can message, usage, activity. Owns /mod-on and /mod-off."
+      "description": "Live pane of Claude and every agent: plan, agents with a click-to-open panel you can message, usage, and an activity feed in plain words. Sessions tab with every session's context, tokens, limits, RAM and disk. Owns /mod-on and /mod-off."
     },
     {
       "name": "side-plan-progress",
@@ -21,7 +21,7 @@
     {
       "name": "side-omnigraph-viz",
       "source": "./plugins/omnigraph-viz",
-      "description": "Your session as a live graph of Claude, agents, tools and files. Fork of pronskiy/omnigraph-claude-mod (MIT)."
+      "description": "Your session as a live graph of Claude, agents, tools, skills and files. Fork of pronskiy/omnigraph-claude-mod (MIT)."
     }
   ]
 }

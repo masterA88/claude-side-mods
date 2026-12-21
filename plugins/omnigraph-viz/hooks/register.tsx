@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import { CLAUDE_KEY, callDiff, detailOf, endLine, fileOf, graphLine, spawnDiff, startLine } from '../src/activity/activity'
+import { CLAUDE_KEY, callDiff, detailOf, endLine, fileOf, graphLine, skillOf, spawnDiff, startLine } from '../src/activity/activity'
 import { beginOps, endLines } from '../src/capture/capture'
 import { parseOutput } from '../src/capture/parse-output'
 import { findInvocations } from '../src/capture/tokenize'
@@ -611,7 +611,8 @@ export const register: Register = (on, options) => {
     return r
   }).catch(($, e, next) => next(e))
 
-  // fork: every tool call by Claude or an agent becomes an op in the Feed and a link in the graph
+  // fork: every tool call by Claude or an agent becomes an op in the Feed and a link in the graph; a skill it loads
+  // (the Skill tool, or a Read of a SKILL.md or GUIDE.md) becomes a Skill node named after the skill
   on('tool.call', async ($, e, next) => {
     const s = session
     const input = e as unknown as Record<string, unknown>
@@ -619,12 +620,13 @@ export const register: Register = (on, options) => {
     if (!s || isOmnigraph || isStoreLive()) return next(e)
     const id = e.tool_use_id ?? `call-${await $.clock.now()}`
     const detail = detailOf(input)
+    const skill = skillOf(e.tool, input)
     let a: Session | undefined
     try {
       a = await ensureActivity($)
       const at = await $.clock.now()
       callStarts.set(id, { at, detail })
-      apply($, a, startLine(at, id, e.tool, whoIs(e.agentId), detail, s.cwd, e.agentId))
+      apply($, a, startLine(at, id, e.tool, whoIs(e.agentId), detail, s.cwd, e.agentId, skill))
       await publish($)
     } catch (err) {
       debug($, err)
@@ -637,7 +639,7 @@ export const register: Register = (on, options) => {
       callStarts.delete(id)
       const isError = r.deny !== undefined || r.isError === true
       apply($, a, endLine(at, id, start?.at ?? at, isError, detail))
-      apply($, a, callDiff(at, id, e.tool, e.agentId, fileOf(e.tool, input)))
+      apply($, a, callDiff(at, id, e.tool, e.agentId, fileOf(e.tool, input), skill))
       await publish($)
     } catch (err) {
       debug($, err)

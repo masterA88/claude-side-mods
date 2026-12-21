@@ -1,7 +1,7 @@
 {
   "name": "side-omnigraph-viz",
-  "version": "0.1.0-side.2",
-  "description": "Draws your Claude Code session as a live graph of Claude, its agents, tools and files; hands over to an omnigraph store when you use one. Fork of pronskiy/omnigraph-claude-mod (MIT).",
+  "version": "0.2.0-side.3",
+  "description": "Draws your Claude Code session as a live graph of Claude, its agents, tools, skills and files; hands over to an omnigraph store when you use one. Fork of pronskiy/omnigraph-claude-mod (MIT).",
   "author": {
     "name": "Hilmi",
     "url": "https://master-hilmi.vercel.app/"
