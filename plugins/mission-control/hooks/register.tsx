@@ -1247,8 +1247,20 @@ export const register: Register = on => {
 
     const live = list.filter(r => r.state !== 'done' && r.tool)
     const room = Math.max(4, (e.props.scroll?.bodyRows ?? 30) - list.length - live.length - planRows.length - usageRows.length - 12)
-    const lines: StoryLine[] = story(items).slice(-room)
-    const whoW = whoWidth(lines)
+    // a long line wraps under its own column, so the feed counts rows, not lines, to keep the newest in view
+    const all: StoryLine[] = story(items)
+    const whoW = whoWidth(all.slice(-room))
+    const textW = Math.max(12, cols - 8 - whoW - 1)
+    const lines: StoryLine[] = []
+    let rowsLeft = room
+    for (let i = all.length - 1; i >= 0 && rowsLeft > 0; i--) {
+      const l = all[i]
+      if (!l) continue
+      const len = l.old ? l.old.tool.length + 1 + l.old.detail.length : l.text.length
+      rowsLeft -= Math.max(1, Math.ceil(len / textW))
+      if (rowsLeft < 0 && lines.length > 0) break
+      lines.unshift(l)
+    }
     const ACTOR_COLOR: Record<Actor, string> = { you: COLOR.you, claude: COLOR.running, agent: COLOR.warn }
 
     return (
@@ -1301,20 +1313,26 @@ export const register: Register = on => {
           <Text bold>Activity</Text>
           {lines.length === 0 && <Text color={COLOR.dim}>Nothing yet. What you ask, and what Claude and its agents do, shows here in plain words.</Text>}
           {lines.map((l, i) => (
-            <Text key={`feed-${i}-${l.at}`} wrap="truncate-end">
-              <Text color={COLOR.dim}>{when(now - l.at).padStart(7)} </Text>
-              <Text color={ACTOR_COLOR[l.actor]} bold={l.actor === 'you'}>{l.who.padEnd(whoW).slice(0, whoW)} </Text>
-              {l.old ? (
-                <Text>
-                  <Text color={l.isError ? COLOR.needs : undefined} bold>{l.old.tool}</Text>
-                  <Text color={COLOR.dim}> {l.old.detail}</Text>
-                </Text>
-              ) : (
-                <Text color={l.isError ? COLOR.needs : l.isNeeds ? COLOR.warn : undefined} bold={l.isNeeds || l.isStory}>
-                  {l.text}
-                </Text>
-              )}
-            </Text>
+            <Box key={`feed-${i}-${l.at}`} flexDirection="row">
+              <Box width={8} flexShrink={0}>
+                <Text color={COLOR.dim}>{when(now - l.at).padStart(7)} </Text>
+              </Box>
+              <Box width={whoW + 1} flexShrink={0}>
+                <Text color={ACTOR_COLOR[l.actor]} bold={l.actor === 'you'}>{l.who.padEnd(whoW).slice(0, whoW)} </Text>
+              </Box>
+              <Box flexGrow={1} flexShrink={1}>
+                {l.old ? (
+                  <Text wrap="wrap">
+                    <Text color={l.isError ? COLOR.needs : undefined} bold>{l.old.tool}</Text>
+                    <Text color={COLOR.dim}> {l.old.detail}</Text>
+                  </Text>
+                ) : (
+                  <Text wrap="wrap" color={l.isError ? COLOR.needs : l.isNeeds ? COLOR.warn : undefined} bold={l.isNeeds || l.isStory}>
+                    {l.text}
+                  </Text>
+                )}
+              </Box>
+            </Box>
           ))}
         </Box>
       </Box>

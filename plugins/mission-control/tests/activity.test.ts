@@ -47,7 +47,7 @@ test('a command reads as its description, else as a short cut of the command', (
   expect(text('Bash', { command: 'git status', description: 'Show working tree status' })).toBe('show working tree status')
   expect(text('Bash', { command: 'ls', description: 'QA the deploy' })).toBe('QA the deploy')
   expect(text('Bash', { command: 'cd ~/.claude/mods && grep -n "feed" hooks/register.tsx | head -80 && echo done' })).toBe(
-    'ran a command: cd ~/.claude/mods && grep -n "feed" hooks/registe…',
+    'ran a command: cd ~/.claude/mods && grep -n "feed" hooks/register.tsx | head -80 && echo done',
   )
   expect(text('Bash', { command: 'npm test', description: 'Run the tests' }, true)).toBe('run the tests (failed)')
   expect(say('Bash', { command: 'ls' })?.group).toBeNull()
@@ -192,7 +192,7 @@ test('the story lines: what you asked, how a turn ended, agents starting and fin
   expect(asked('fix the Activity section so I can read it')).toBe('asked: “fix the Activity section so I can read it”')
   expect(asked('<task-notification>done</task-notification>')).toBeNull()
   expect(asked('   ')).toBeNull()
-  expect(asked('x'.repeat(200))?.length).toBe('asked: “”'.length + 80)
+  expect(asked('x'.repeat(500))?.length).toBe('asked: “”'.length + 400)
   expect(mainDone('answer', 190_000)).toBe('finished answering (took 3m 10s)')
   expect(mainDone('aborted', 12_000)).toBe('was stopped after 12s')
   expect(mainDone('error', null)).toBe('hit an error')

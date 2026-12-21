@@ -47,6 +47,30 @@ In the desktop app, where `/plugin` does not run: click + next to the prompt box
 
 The right pane opens unasked only when the terminal is wide enough (from about 144 columns), so give the window room or open it with `/mc`. Inside a tmux split, `/mc-full` zooms the pane first so the whole board fits.
 
+## Versions
+
+Every release of each plugin has a git tag named `<plugin>-v<version>`. To see them, run `git tag -l`.
+
+| Plugin | Version | Tag | What changed |
+|---|---|---|---|
+| mission-control | 0.5.1 | `mission-control-v0.5.1` | Long Activity lines wrap under their own column instead of being cut off |
+| mission-control | 0.5.0 | `mission-control-v0.5.0` | Activity in plain words (who asked what, which agent started or finished, waits for your OK); Sessions tab with context, tokens, plan limits, RAM per app and disk |
+| mission-control | 0.2.0 | `mission-control-v0.2.0` | Agent panel you can message, `/mc-full` |
+| mission-control | 0.1.0 | `mission-control-v0.1.0` | First release |
+| side-omnigraph-viz | 0.2.0-side.3 | `omnigraph-viz-v0.2.0-side.3` | Each skill used is its own node in the graph |
+| side-omnigraph-viz | 0.1.0-side.2 | `omnigraph-viz-v0.1.0-side.2` | Draws the session's own activity graph |
+| side-omnigraph-viz | 0.1.0-side.1 | `omnigraph-viz-v0.1.0-side.1` | First release |
+| side-plan-progress | 1.0.0-side.2 | `plan-progress-v1.0.0-side.2` | Plans drawn inside Mission Control |
+| side-plan-progress | 1.0.0-side.1 | `plan-progress-v1.0.0-side.1` | First release |
+
+To go back to an older version of one plugin, check that plugin's folder out at its tag and copy it over the installed copy. For example, for Mission Control 0.5.0:
+
+```
+git checkout mission-control-v0.5.0 -- plugins/mission-control
+```
+
+Then copy `plugins/mission-control` to the folder Claude Code loads it from, or reinstall it from your clone. To return to the newest version, run `git checkout main -- plugins/mission-control`.
+
 ## Commands
 
 | Command | Mod | What it does |

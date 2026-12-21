@@ -33,7 +33,7 @@ export const cut = (s: string, n: number) => {
   return f.length <= n ? f : `${f.slice(0, Math.max(0, n - 1))}…`
 }
 
-const quote = (s: string, n = 40) => `“${cut(s, n)}”`
+const quote = (s: string, n = 120) => `“${cut(s, n)}”`
 
 export const baseName = (path: string) => {
   const parts = path.replace(/[\\/]+$/, '').split(/[\\/]/)
@@ -100,7 +100,7 @@ export const sayWhat = (tool: string, input: Record<string, unknown>, isError: b
   if (tool === 'Bash') {
     const what = str(input.description)
     const command = str(input.command) ?? ''
-    return failed(what ? said(lowerFirst(cut(what, 90))) : said(`ran a command: ${cut(command, 50)}`))
+    return failed(what ? said(lowerFirst(cut(what, 300))) : said(`ran a command: ${cut(command, 160)}`))
   }
   if (tool === 'Read' || tool === 'Write' || tool === 'Edit' || tool === 'NotebookEdit') {
     const path = str(input.file_path) ?? str(input.notebook_path) ?? ''
@@ -127,7 +127,7 @@ export const sayWhat = (tool: string, input: Record<string, unknown>, isError: b
   }
   if (tool === 'WebSearch') {
     const query = str(input.query) ?? ''
-    return failed(said(`searched the web for ${quote(query, 60)}`, 'web', quote(query, 24)))
+    return failed(said(`searched the web for ${quote(query, 200)}`, 'web', quote(query, 24)))
   }
   if (tool === 'WebFetch') {
     const host = hostOf(str(input.url) ?? '')
@@ -137,7 +137,7 @@ export const sayWhat = (tool: string, input: Record<string, unknown>, isError: b
   if (tool === 'AskUserQuestion') {
     const questions = Array.isArray(input.questions) ? (input.questions as { question?: unknown }[]) : []
     const first = str(questions[0]?.question)
-    return failed(said(first ? `asked you: ${quote(first, 70)}` : 'asked you a question', null, null, true))
+    return failed(said(first ? `asked you: ${quote(first, 300)}` : 'asked you a question', null, null, true))
   }
   if (tool === 'ExitPlanMode') return failed(said('showed you a plan to approve', null, null, true))
   if (tool === 'TodoWrite' || tool === 'TaskCreate' || tool === 'TaskUpdate') return failed(said('updated the to-do list', 'todo'))
@@ -241,7 +241,7 @@ export const whoWidth = (lines: StoryLine[]) => Math.min(16, Math.max(3, ...line
 export const asked = (text: string) => {
   const t = text.trim()
   if (!t || t.startsWith('<')) return null
-  return `asked: ${quote(t, 80)}`
+  return `asked: ${quote(t, 400)}`
 }
 
 export const mainDone = (reason: string, ms: number | null) => {
@@ -252,11 +252,11 @@ export const mainDone = (reason: string, ms: number | null) => {
 }
 
 export const agentStarted = (type: string, description: string) =>
-  description && description !== type ? `started ${type}: ${quote(description, 60)}` : `started ${type}`
+  description && description !== type ? `started ${type}: ${quote(description, 200)}` : `started ${type}`
 
 export const agentDone = (reason: string, description: string, ms: number | null) => {
   const span = ms === null ? '' : ` (took ${took(ms)})`
-  const what = description ? `: ${quote(description, 60)}` : ''
+  const what = description ? `: ${quote(description, 200)}` : ''
   if (reason === 'answer') return `finished${what}${span}`
   if (reason === 'aborted') return `was stopped${what}`
   return `failed${what}`
